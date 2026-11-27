@@ -31,7 +31,7 @@ VisualDataSize uses Mixin through the Fabric toolchain. Mixin source code is not
 Apache License 2.0
 https://github.com/gradle/gradle
 
-The Gradle wrapper files are build tooling and are not covered by the VisualDataSize CC0 dedication.
+The Gradle wrapper files are build tooling and are not covered by the VisualDataSize dedication.
 
 ## Minecraft
 
