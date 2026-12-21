@@ -49,7 +49,7 @@ public final class ItemSizeCalculator {
         TagValueOutput output = TagValueOutput.createWithContext(problems, registries);
         output.store(ItemStack.MAP_CODEC, stack);
 
-        if (!problems.isEmpty()) {
+        if (problems.hasAnyProblems()) {
             throw new IOException("ItemStack serialization failed: " + problems.getReport());
         }
 
@@ -72,7 +72,7 @@ public final class ItemSizeCalculator {
         TagValueOutput output = TagValueOutput.createWithContext(problems, registries);
         output.store("slot", ItemStackWithSlot.CODEC, new ItemStackWithSlot(0, stack));
 
-        if (!problems.isEmpty()) {
+        if (problems.hasAnyProblems()) {
             throw new IOException("ItemStackWithSlot serialization failed: " + problems.getReport());
         }
 
