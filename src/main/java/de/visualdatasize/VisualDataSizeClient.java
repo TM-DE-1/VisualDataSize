@@ -2,7 +2,7 @@ package de.visualdatasize;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
@@ -73,38 +73,38 @@ public final class VisualDataSizeClient implements ClientModInitializer {
 
     private static void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-                ClientCommands.literal("visualdatasize")
-                        .then(ClientCommands.literal("toggle").executes(context -> {
+                LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("visualdatasize")
+                        .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("toggle").executes(context -> {
                             ModConfig.enabled = !ModConfig.enabled;
                             ModConfig.save();
                             context.getSource().sendFeedback(Component.literal(
                                     "VisualDataSize " + (ModConfig.enabled ? "enabled" : "disabled")));
                             return 1;
                         }))
-                        .then(ClientCommands.literal("slot").executes(context -> {
+                        .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("slot").executes(context -> {
                             ModConfig.showSlotSize = !ModConfig.showSlotSize;
                             ModConfig.save();
                             context.getSource().sendFeedback(Component.literal(
                                     "Slot size " + (ModConfig.showSlotSize ? "shown" : "hidden")));
                             return 1;
                         }))
-                        .then(ClientCommands.literal("tags").executes(context -> {
+                        .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("tags").executes(context -> {
                             ModConfig.showTagCount = !ModConfig.showTagCount;
                             ModConfig.save();
                             context.getSource().sendFeedback(Component.literal(
                                     "Tag count " + (ModConfig.showTagCount ? "shown" : "hidden")));
                             return 1;
                         }))
-                        .then(ClientCommands.literal("format")
-                                .then(ClientCommands.literal("smart")
+                        .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("format")
+                                .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("smart")
                                         .executes(context -> setFormat(context.getSource(), ModConfig.Format.SMART)))
-                                .then(ClientCommands.literal("bytes")
+                                .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("bytes")
                                         .executes(context -> setFormat(context.getSource(), ModConfig.Format.BYTES)))
-                                .then(ClientCommands.literal("kib")
+                                .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("kib")
                                         .executes(context -> setFormat(context.getSource(), ModConfig.Format.KIB)))
-                                .then(ClientCommands.literal("mib")
+                                .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("mib")
                                         .executes(context -> setFormat(context.getSource(), ModConfig.Format.MIB)))
-                                .then(ClientCommands.literal("bits")
+                                .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("bits")
                                         .executes(context -> setFormat(context.getSource(), ModConfig.Format.BITS))))
         ));
     }

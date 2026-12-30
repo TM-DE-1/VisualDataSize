@@ -5,6 +5,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.Locale;
+
 public final class ConfigScreen extends Screen {
     private final Screen parent;
 
@@ -40,7 +42,7 @@ public final class ConfigScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button -> {
             ModConfig.save();
-            minecraft.setScreenAndShow(parent);
+            minecraft.setScreen(parent);
         }).bounds(left, top + 110, 240, 20).build());
     }
 
@@ -54,7 +56,7 @@ public final class ConfigScreen extends Screen {
     }
 
     private static Component formatText() {
-        return Component.literal("Format: " + ModConfig.format.name().toLowerCase(java.util.Locale.ROOT));
+        return Component.literal("Format: " + ModConfig.format.name().toLowerCase(Locale.ROOT));
     }
 
     private static Component slotText() {
