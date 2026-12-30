@@ -1,16 +1,17 @@
-# VisualDataSize 1.3.3
+# VisualDataSize 1.4.0 for Minecraft 1.20.4
 
-A small client-side Fabric mod for Minecraft 26.4.1.
+A client-side Fabric mod for Minecraft 1.20.4 (supports `>=1.20.2 <1.20.5`).
 
-VisualDataSize adds the size of the current ItemStack's persistent binary NBT data to advanced tooltips (F3 + H).
+VisualDataSize adds the size of the current ItemStack's serialized binary data to advanced tooltips (F3 + H).
+
+This branch is the Minecraft 1.20.4 port. It is part of the VisualDataSize multi-version port series
+(see `docs/VERSIONS.md` on the `main` branch for the full version matrix).
 
 ## What is measured
 
-- `Data` is the exact byte count produced by writing the ItemStack's current persistent NBT tag with Minecraft's binary NBT writer.
-- Container data stored inside the ItemStack is included. A full shulker box is therefore larger than an empty one.
-- Persistent custom data components from other mods are included when their codecs serialize them into the ItemStack.
-- `Nodes` counts the NBT nodes in that tag, including the root.
-- `Slot` is the NBT payload size of an `ItemStackWithSlot` entry using slot index 0. It is not the size of an entire inventory or chunk.
+- `Data` is the byte count of the ItemStack's persistent NBT tag (`tag` compound) written with Minecraft's binary NBT writer. An item without NBT data shows `Size: 0 B`.
+- `Tags` counts the NBT nodes in that tag, including the root.
+- `Slot` is the byte count of a serialized inventory entry: the full saved ItemStack (`id`, `Count`, `tag`) plus a `Slot` byte, as stored in container/inventory NBT. It is not the size of an entire inventory or chunk.
 
 The mod does not keep a measurement cache. Every displayed result is calculated from the current ItemStack.
 
@@ -35,17 +36,17 @@ A server can also have data that the client does not know about. A client-only m
 
 The config file is `config/visualdatasize.properties`.
 
-Mod Menu is optional. If Mod Menu is installed, it provides a simple settings screen.
+Mod Menu 9.2.0 or newer is optional; if installed, it provides a simple settings screen.
 
 ## Build
 
-Java 25 is required.
+Java 17 bytecode target.
 
 ```text
 ./gradlew build
 ```
 
-The project targets Minecraft 26.4.1 with Fabric Loader 0.20.1, Fabric API 0.170.0+26.4.1 (compile-time version), Fabric Loom 1.20.2, and the Gradle 9.9.4 wrapper. At runtime, the mod does not pin a Fabric API version: Fabric Loader accepts any installed Fabric API version, while Fabric API's own metadata still determines whether that release supports Minecraft 26.4.1. Minecraft 26.4.1 uses Java 25.
+The project targets Minecraft 1.20.4 with Fabric Loader 0.20.1, Fabric API 0.97.3+1.20.4 (compile-time version), Fabric Loom 1.4.6, and the Gradle 8.5 wrapper. At runtime, the mod does not pin a Fabric API version.
 
 ## Code and assets
 
@@ -53,7 +54,7 @@ The VisualDataSize source files were written for this project. No Minecraft sour
 
 The tooltip integration uses Fabric API directly, so it does not replace or cancel Minecraft tooltip methods.
 
-The mod icon is an original project asset generated for VisualDataSize. It is not taken from Minecraft's files or the Minecraft logo.
+The mod icon is an original project asset generated for VisualDataSize.
 
 ## License
 
