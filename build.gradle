@@ -1,12 +1,12 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'fabric-loom' version "${loom_version}"
 }
 
 group = project.maven_group
 version = project.mod_version
 
 base {
-    archivesName = project.mod_id
+    archivesName = "visualdatasize-mc${project.minecraft_version}".toString()
 }
 
 repositories {
@@ -19,15 +19,22 @@ repositories {
         name = 'TerraformersMC'
         url = 'https://maven.terraformersmc.com/releases/'
     }
+    maven {
+        name = 'Nucleoid'
+        url = 'https://maven.nucleoid.xyz/'
+    }
+    exclusiveContent {
+        forRepository { maven { name = 'Nucleoid'; url = 'https://maven.nucleoid.xyz/' } }
+        filter { includeGroup 'eu.pb4' }
+    }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-
-    // Optional Mod Menu API. Minecraft 26.x uses the normal Gradle configuration.
-    implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
 processResources {
@@ -38,12 +45,11 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 25
+    options.release = project.java_release as int
     options.encoding = 'UTF-8'
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
     withSourcesJar()
 }
 
