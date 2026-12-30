@@ -2,11 +2,14 @@ package de.visualdatasize;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.chat.Style;
+
+import java.util.List;
 
 public final class VisualDataSizeClient implements ClientModInitializer {
     @Override
@@ -17,22 +20,17 @@ public final class VisualDataSizeClient implements ClientModInitializer {
     }
 
     private static void registerTooltip() {
-        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
-            if (!ModConfig.enabled || stack.isEmpty() || !flag.isAdvanced()) {
+        ItemTooltipCallback.EVENT.register((stack, context, lines) -> {
+            if (!ModConfig.enabled || stack.isEmpty() || !context.isAdvanced()) {
                 return;
             }
 
             try {
                 ItemSizeCalculator.Result result = ItemSizeCalculator.measure(
                         stack,
-                        context.registries(),
                         ModConfig.showSlotSize,
                         ModConfig.showTagCount
                 );
-
-                int componentLine = findComponentLine(lines);
-                int insertAt = componentLine >= 0 ? componentLine + 1 : lines.size();
-                net.minecraft.network.chat.Style style = findTooltipStyle(lines, componentLine);
 
                 StringBuilder sizeLine = new StringBuilder();
                 sizeLine.append("Size: ").append(ItemSizeCalculator.format(result.dataBytes()));
@@ -41,76 +39,62 @@ public final class VisualDataSizeClient implements ClientModInitializer {
                     sizeLine.append(" (Tags: ").append(result.tagCount()).append(")");
                 }
 
-                lines.add(insertAt++, Component.literal(sizeLine.toString()).withStyle(style));
+                lines.add(Component.literal(sizeLine.toString()).withStyle(tooltipStyle()));
 
                 if (ModConfig.showSlotSize) {
-                    lines.add(insertAt, Component.literal("Slot: " + result.slotBytes() + " B").withStyle(style));
+                    lines.add(Component.literal("Slot: " + result.slotBytes() + " B").withStyle(tooltipStyle()));
                 }
-            } catch (java.io.IOException | RuntimeException e) {
-                lines.add(Component.literal("Size: unavailable").withStyle(findTooltipStyle(lines, findComponentLine(lines))));
+            } catch (Exception e) {
+                lines.add(Component.literal("Size: unavailable").withStyle(tooltipStyle()));
             }
         });
     }
 
-    private static net.minecraft.network.chat.Style findTooltipStyle(java.util.List<Component> lines, int componentLine) {
-        if (componentLine >= 0) {
-            return lines.get(componentLine).getStyle();
-        }
-
-        // Fall back to the muted style used by vanilla advanced tooltips.
-        return net.minecraft.network.chat.Style.EMPTY.withColor(net.minecraft.ChatFormatting.DARK_GRAY);
-    }
-
-    private static int findComponentLine(java.util.List<Component> lines) {
-        for (int i = 0; i < lines.size(); i++) {
-            if (lines.get(i).getContents() instanceof TranslatableContents translatable
-                    && translatable.getKey().equals("item.components")) {
-                return i;
-            }
-        }
-        return -1;
+    private static Style tooltipStyle() {
+        // Matches the muted style used by vanilla advanced tooltips.
+        return Style.EMPTY.withColor(ChatFormatting.DARK_GRAY);
     }
 
     private static void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-                ClientCommands.literal("visualdatasize")
-                        .then(ClientCommands.literal("toggle").executes(context -> {
+                LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("visualdatasize")
+                        .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("toggle").executes(context -> {
                             ModConfig.enabled = !ModConfig.enabled;
                             ModConfig.save();
                             context.getSource().sendFeedback(Component.literal(
                                     "VisualDataSize " + (ModConfig.enabled ? "enabled" : "disabled")));
                             return 1;
                         }))
-                        .then(ClientCommands.literal("slot").executes(context -> {
+                        .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("slot").executes(context -> {
                             ModConfig.showSlotSize = !ModConfig.showSlotSize;
                             ModConfig.save();
                             context.getSource().sendFeedback(Component.literal(
                                     "Slot size " + (ModConfig.showSlotSize ? "shown" : "hidden")));
                             return 1;
                         }))
-                        .then(ClientCommands.literal("tags").executes(context -> {
+                        .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("tags").executes(context -> {
                             ModConfig.showTagCount = !ModConfig.showTagCount;
                             ModConfig.save();
                             context.getSource().sendFeedback(Component.literal(
                                     "Tag count " + (ModConfig.showTagCount ? "shown" : "hidden")));
                             return 1;
                         }))
-                        .then(ClientCommands.literal("format")
-                                .then(ClientCommands.literal("smart")
+                        .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("format")
+                                .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("smart")
                                         .executes(context -> setFormat(context.getSource(), ModConfig.Format.SMART)))
-                                .then(ClientCommands.literal("bytes")
+                                .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("bytes")
                                         .executes(context -> setFormat(context.getSource(), ModConfig.Format.BYTES)))
-                                .then(ClientCommands.literal("kib")
+                                .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("kib")
                                         .executes(context -> setFormat(context.getSource(), ModConfig.Format.KIB)))
-                                .then(ClientCommands.literal("mib")
+                                .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("mib")
                                         .executes(context -> setFormat(context.getSource(), ModConfig.Format.MIB)))
-                                .then(ClientCommands.literal("bits")
+                                .then(LiteralArgumentBuilder.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>literal("bits")
                                         .executes(context -> setFormat(context.getSource(), ModConfig.Format.BITS))))
         ));
     }
 
     private static int setFormat(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source,
-                                  ModConfig.Format format) {
+                                 ModConfig.Format format) {
         ModConfig.format = format;
         ModConfig.save();
         source.sendFeedback(Component.literal("VisualDataSize format: " + format.name().toLowerCase(java.util.Locale.ROOT)));

@@ -1,7 +1,5 @@
 package de.visualdatasize;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,7 +10,6 @@ import java.util.Locale;
 import java.util.Properties;
 
 public final class ModConfig {
-    private static final Logger LOGGER = LoggerFactory.getLogger("VisualDataSize");
     private static final String FILE_NAME = "visualdatasize.properties";
 
     public enum Format {
@@ -46,7 +43,7 @@ public final class ModConfig {
         try (InputStream input = Files.newInputStream(file)) {
             properties.load(input);
         } catch (IOException e) {
-            LOGGER.warn("Could not read config", e);
+            System.err.println("[VisualDataSize] Could not read config: " + e);
             return;
         }
 
@@ -73,7 +70,7 @@ public final class ModConfig {
                 properties.store(output, "VisualDataSize settings");
             }
         } catch (IOException e) {
-            LOGGER.warn("Could not save config", e);
+            System.err.println("[VisualDataSize] Could not save config: " + e);
         }
     }
 
@@ -90,11 +87,14 @@ public final class ModConfig {
             return fallback;
         }
 
-        return switch (value.trim().toLowerCase(Locale.ROOT)) {
-            case "true", "1", "yes", "on" -> true;
-            case "false", "0", "no", "off" -> false;
-            default -> fallback;
-        };
+        String v = value.trim().toLowerCase(Locale.ROOT);
+        if (v.equals("true") || v.equals("1") || v.equals("yes") || v.equals("on")) {
+            return true;
+        }
+        if (v.equals("false") || v.equals("0") || v.equals("no") || v.equals("off")) {
+            return false;
+        }
+        return fallback;
     }
 
     private static Format getFormat(String value, Format fallback) {

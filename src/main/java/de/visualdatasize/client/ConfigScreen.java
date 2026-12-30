@@ -5,6 +5,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.Locale;
+
 public final class ConfigScreen extends Screen {
     private final Screen parent;
 
@@ -18,30 +20,30 @@ public final class ConfigScreen extends Screen {
         int left = width / 2 - 120;
         int top = height / 2 - 55;
 
-        addRenderableWidget(Button.builder(enabledText(), button -> {
+        addRenderableWidget(new Button(left, top, 240, 20, enabledText(), button -> {
             ModConfig.enabled = !ModConfig.enabled;
             button.setMessage(enabledText());
-        }).bounds(left, top, 240, 20).build());
+        }));
 
-        addRenderableWidget(Button.builder(formatText(), button -> {
+        addRenderableWidget(new Button(left, top + 25, 240, 20, formatText(), button -> {
             ModConfig.format = nextFormat(ModConfig.format);
             button.setMessage(formatText());
-        }).bounds(left, top + 25, 240, 20).build());
+        }));
 
-        addRenderableWidget(Button.builder(slotText(), button -> {
+        addRenderableWidget(new Button(left, top + 50, 240, 20, slotText(), button -> {
             ModConfig.showSlotSize = !ModConfig.showSlotSize;
             button.setMessage(slotText());
-        }).bounds(left, top + 50, 240, 20).build());
+        }));
 
-        addRenderableWidget(Button.builder(tagsText(), button -> {
+        addRenderableWidget(new Button(left, top + 75, 240, 20, tagsText(), button -> {
             ModConfig.showTagCount = !ModConfig.showTagCount;
             button.setMessage(tagsText());
-        }).bounds(left, top + 75, 240, 20).build());
+        }));
 
-        addRenderableWidget(Button.builder(Component.literal("Done"), button -> {
+        addRenderableWidget(new Button(left, top + 110, 240, 20, Component.literal("Done"), button -> {
             ModConfig.save();
-            minecraft.setScreenAndShow(parent);
-        }).bounds(left, top + 110, 240, 20).build());
+            minecraft.setScreen(parent);
+        }));
     }
 
     private static ModConfig.Format nextFormat(ModConfig.Format current) {
@@ -54,7 +56,7 @@ public final class ConfigScreen extends Screen {
     }
 
     private static Component formatText() {
-        return Component.literal("Format: " + ModConfig.format.name().toLowerCase(java.util.Locale.ROOT));
+        return Component.literal("Format: " + ModConfig.format.name().toLowerCase(Locale.ROOT));
     }
 
     private static Component slotText() {
