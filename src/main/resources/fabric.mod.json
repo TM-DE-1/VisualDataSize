@@ -19,12 +19,12 @@
     ]
   },
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "minecraft": "~26.4.1",
-    "java": ">=25",
+    "fabricloader": ">=0.12.0",
+    "minecraft": ">=1.17- <1.18-",
+    "java": ">=16",
     "fabric-api": "*"
   },
   "suggests": {
-    "modmenu": ">=22.0.0"
+    "modmenu": "*"
   }
 }
