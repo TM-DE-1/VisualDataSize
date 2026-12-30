@@ -4,17 +4,17 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.TagValueOutput;
 
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayDeque;
 import java.util.Locale;
+
+
 
 public final class ItemSizeCalculator {
     public record Result(long dataBytes, long slotBytes, long tagCount) {
@@ -35,55 +35,41 @@ public final class ItemSizeCalculator {
 
         CompoundTag tag = toTag(stack, registries);
         long dataBytes = countNbtBytes(tag);
-        long slotBytes = showSlot ? countSlotBytes(stack, registries) : 0L;
+        long slotBytes = showSlot ? countSlotBytes(tag) : 0L;
         long tagCount = showTags ? countTags(tag) : 0L;
 
         return new Result(dataBytes, slotBytes, tagCount);
     }
 
     private static CompoundTag toTag(ItemStack stack, HolderLookup.Provider registries) throws IOException {
-        ProblemReporter.Collector problems = new ProblemReporter.Collector(
-                () -> "VisualDataSize ItemStack"
-        );
+        Tag encoded = ItemStack.CODEC
+                .encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack)
+                .getOrThrow(message -> new IllegalStateException("ItemStack serialization failed: " + message));
 
-        TagValueOutput output = TagValueOutput.createWithContext(problems, registries);
-        output.store(ItemStack.MAP_CODEC, stack);
-
-        if (problems.hasAnyProblems()) {
-            throw new IOException("ItemStack serialization failed: " + problems.getReport());
+        if (!(encoded instanceof CompoundTag)) {
+            throw new IOException("ItemStack serialization produced no compound tag");
         }
 
-        return output.buildResult();
+        return (CompoundTag) encoded;
+    }
+
+    private static long countSlotBytes(CompoundTag itemTag) throws IOException {
+        // Inventory-entry payload: the serialized item plus a slot byte, as stored in container NBT.
+        CompoundTag root = new CompoundTag();
+        root.putByte("Slot", (byte) 0);
+        root.put("item", itemTag);
+
+        CountingOutputStream counter = new CountingOutputStream();
+        DataOutputStream out = new DataOutputStream(counter);
+        root.write(out);
+        out.flush();
+        return counter.size();
     }
 
     private static long countNbtBytes(CompoundTag tag) throws IOException {
         CountingOutputStream counter = new CountingOutputStream();
         DataOutputStream out = new DataOutputStream(counter);
         NbtIo.write(tag, out);
-        out.flush();
-        return counter.size();
-    }
-
-    private static long countSlotBytes(ItemStack stack, HolderLookup.Provider registries) throws IOException {
-        ProblemReporter.Collector problems = new ProblemReporter.Collector(
-                () -> "VisualDataSize ItemStackWithSlot"
-        );
-
-        TagValueOutput output = TagValueOutput.createWithContext(problems, registries);
-        output.store("slot", ItemStackWithSlot.CODEC, new ItemStackWithSlot(0, stack));
-
-        if (problems.hasAnyProblems()) {
-            throw new IOException("ItemStackWithSlot serialization failed: " + problems.getReport());
-        }
-
-        Tag slotTag = output.buildResult().get("slot");
-        if (slotTag == null) {
-            throw new IOException("ItemStackWithSlot produced no data");
-        }
-
-        CountingOutputStream counter = new CountingOutputStream();
-        DataOutputStream out = new DataOutputStream(counter);
-        slotTag.write(out);
         out.flush();
         return counter.size();
     }
@@ -98,8 +84,11 @@ public final class ItemSizeCalculator {
             count++;
 
             if (tag instanceof CompoundTag compound) {
-                for (Tag child : compound.values()) {
-                    stack.push(child);
+                for (String key : compound.keySet()) {
+                    Tag child = compound.get(key);
+                    if (child != null) {
+                        stack.push(child);
+                    }
                 }
             } else if (tag instanceof ListTag list) {
                 for (int i = 0; i < list.size(); i++) {
