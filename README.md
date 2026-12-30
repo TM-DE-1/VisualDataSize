@@ -64,3 +64,30 @@ Third-party tools and libraries keep their own licenses. See `THIRD-PARTY-NOTICE
 ## Minecraft notice
 
 VisualDataSize is an independent third-party mod. It is not official, approved, sponsored, or endorsed by Mojang Studios or Microsoft. Minecraft and related marks remain the property of their respective owners.
+
+## Version & Port series
+
+VisualDataSize ships one build per Minecraft release. The newest version is on `main`;
+every other supported Minecraft version has its own branch and its own GitHub Release
+with the matching JAR attached. See [docs/VERSIONS.md](docs/VERSIONS.md) for the full
+component matrix (Fabric Loader / API / Loom / Gradle / Java per version).
+
+| Minecraft | Mod ver. | Branch | Download |
+|-----------|----------|--------|----------|
+| 26.4.1 | 1.3.3 | `main` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.3.3-mc26.4.1) |
+| 26.4 | 1.3.3 | `mc/26.4` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.3.3-mc26.4) |
+| 1.21.11 | 1.4.0 | `mc/1.21.11` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.21.11) |
+| 1.21.8 | 1.4.0 | `mc/1.21.8` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.21.8) |
+| 1.21.5 | 1.4.0 | `mc/1.21.5` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.21.5) |
+| 1.21.4 | 1.4.0 | `mc/1.21.4` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.21.4) |
+| 1.21.1 | 1.4.0 | `mc/1.21.1` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.21.1) |
+| 1.20.6 | 1.4.0 | `mc/1.20.6` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.20.6) |
+| 1.20.4 | 1.4.0 | `mc/1.20.4` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.20.4) |
+| 1.20.1 | 1.4.0 | `mc/1.20.1` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.20.1) |
+| 1.19.4 | 1.4.0 | `mc/1.19.4` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.19.4) |
+| 1.19.2 | 1.4.0 | `mc/1.19.2` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.19.2) |
+| 1.18.2 | 1.4.0 | `mc/1.18.2` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.18.2) |
+| 1.17.1 | 1.4.0 | `mc/1.17.1` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.17.1) |
+| 1.16.5 | 1.4.0 | `mc/1.16.5` | [download](https://github.com/TM-DE-1/VisualDataSize/releases/tag/v1.4.0-mc1.16.5) |
+
+Requires Fabric Loader and Fabric API for the respective Minecraft version.
